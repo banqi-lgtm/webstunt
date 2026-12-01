@@ -1087,33 +1087,7 @@ export function PersonalLogeoStaff({ userUid, userName, userDocument }: Personal
                             </span>
                           )}
                         </div>
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setDetalleTurno(t)}
-                            className="px-2 py-1 rounded-lg bg-emerald-950/60 text-emerald-400 hover:text-emerald-200 border border-emerald-500/30 flex items-center gap-1 text-[11px] font-bold"
-                            title="Ver detalles del turno"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                            <span>Detalles</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleEditTurno(t)}
-                            className="p-1.5 rounded-lg bg-zinc-800 text-zinc-300 hover:text-white"
-                            title="Editar"
-                          >
-                            <Edit3 className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteTurno(t.id)}
-                            className="p-1.5 rounded-lg bg-red-950/60 text-red-400 hover:text-red-200"
-                            title="Eliminar"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
+                        <span className="text-xl font-black text-white">{t.horasTotalesEfectivas}h</span>
                       </div>
 
                       <div className="flex items-center justify-between text-xs text-zinc-400 font-mono">
@@ -1149,6 +1123,17 @@ export function PersonalLogeoStaff({ userUid, userName, userDocument }: Personal
                           {t.observaciones}
                         </div>
                       )}
+                      <div className="grid grid-cols-3 gap-2 pt-1">
+                        <button type="button" onClick={() => setDetalleTurno(t)} className="h-10 rounded-xl bg-emerald-950/60 text-emerald-300 border border-emerald-500/30 flex items-center justify-center gap-1.5 text-xs font-bold">
+                          <Eye className="w-4 h-4" /> Detalle
+                        </button>
+                        <button type="button" onClick={() => handleEditTurno(t)} className="h-10 rounded-xl bg-zinc-800 text-zinc-200 flex items-center justify-center gap-1.5 text-xs font-bold">
+                          <Edit3 className="w-4 h-4" /> Editar
+                        </button>
+                        <button type="button" onClick={() => handleDeleteTurno(t.id)} className="h-10 rounded-xl bg-red-950/60 text-red-300 border border-red-500/30 flex items-center justify-center gap-1.5 text-xs font-bold">
+                          <Trash2 className="w-4 h-4" /> Eliminar
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -1262,8 +1247,8 @@ export function PersonalLogeoStaff({ userUid, userName, userDocument }: Personal
 
       {/* MODAL DEL CALENDARIO VISUAL INTERACTIVO */}
       {showCalendarModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-[#111118] border border-zinc-800 rounded-2xl w-full max-w-sm p-4 sm:p-5 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-[#111118] border border-zinc-800 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-sm p-4 sm:p-5 shadow-2xl relative max-h-[92vh] overflow-y-auto">
             
             {/* Header del Calendario */}
             <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
@@ -1359,8 +1344,8 @@ export function PersonalLogeoStaff({ userUid, userName, userDocument }: Personal
 
       {/* MODAL DE DETALLES DEL TURNO (DESGLOSE COMPLETO DE CÁLCULO DE HORAS) */}
       {detalleTurno && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-[#0E0E14] border border-[#1C1C28] rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-2xl relative max-h-[92vh] overflow-y-auto space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-[#0E0E14] border border-[#1C1C28] rounded-t-2xl sm:rounded-2xl w-full sm:max-w-lg p-5 sm:p-6 shadow-2xl relative max-h-[92vh] overflow-y-auto space-y-4">
             
             {/* Header del Modal */}
             <div className="flex items-start justify-between border-b border-[#1C1C28] pb-3">

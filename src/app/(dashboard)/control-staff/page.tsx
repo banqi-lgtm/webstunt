@@ -714,17 +714,17 @@ export default function ControlStaffPage() {
               </Link>
             </div>
             <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-emerald-950/40 border border-emerald-500/30 rounded-xl">
-                <Clock className="w-6 h-6 text-emerald-400" />
+              <div className="p-2 md:p-2.5 bg-emerald-950/40 border border-emerald-500/30 rounded-xl shrink-0">
+                <Clock className="w-5 h-5 md:w-6 md:h-6 text-emerald-400" />
               </div>
-              <div>
-                <h1 className="text-2xl font-black text-white tracking-wide flex items-center gap-2">
+              <div className="min-w-0">
+                <h1 className="text-lg md:text-2xl font-black text-white tracking-wide flex items-center gap-2 flex-wrap">
                   CONTROL DE STAFF
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-500/40">
-                    JORNADA LEGAL 7H / DÍA
+                  <span className="text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-500/40">
+                    7H / DÍA
                   </span>
                 </h1>
-                <p className="text-xs text-zinc-400">
+                <p className="hidden md:block text-xs text-zinc-400">
                   Cálculo automático de horas ordinarias (base 7h), horas extras diurnas, nocturnas, dominicales y festivos colombianos.
                 </p>
               </div>
@@ -732,21 +732,21 @@ export default function ControlStaffPage() {
           </div>
 
           {/* Action buttons */}
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="grid grid-cols-2 md:flex md:items-center gap-2 md:flex-wrap">
             <button
               type="button"
               onClick={activeTab === 'turnos' ? handleExportTurnosExcel : handleExportConsolidadoExcel}
-              className="px-3.5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-bold flex items-center gap-2 transition cursor-pointer"
+              className="h-11 md:h-auto px-3.5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
               title="Descargar reporte en Excel"
             >
               <Download className="w-4 h-4 text-emerald-400" />
-              <span>{activeTab === 'turnos' ? 'Exportar Turnos' : 'Exportar Consolidado'}</span>
+              <span>{activeTab === 'turnos' ? 'Exportar' : 'Consolidado'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleOpenNewTurno()}
-              className="px-4 py-2.5 rounded-xl bg-[#C8102E] hover:bg-red-700 text-white text-xs font-bold flex items-center gap-2 transition shadow-lg shadow-red-950/50 cursor-pointer"
+              className="h-11 md:h-auto px-4 py-2.5 rounded-xl bg-[#C8102E] hover:bg-red-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition shadow-lg shadow-red-950/50 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Registrar Turno</span>
@@ -755,7 +755,7 @@ export default function ControlStaffPage() {
         </div>
 
         {/* TABS DE VISTA: TURNOS VS REPORTES */}
-        <div className="flex items-center gap-2 border-b border-[#1C1C28] pb-1">
+        <div className="flex items-center gap-2 border-b border-[#1C1C28] pb-1 overflow-x-auto whitespace-nowrap">
           <button
             type="button"
             onClick={() => setActiveTab('turnos')}
@@ -830,7 +830,7 @@ export default function ControlStaffPage() {
                 />
               </div>
 
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="grid grid-cols-2 md:flex md:items-center gap-2 md:flex-wrap [&>select]:h-10 md:[&>select]:h-auto [&>select]:w-full md:[&>select]:w-auto [&>select]:max-w-none md:[&>select]:max-w-[180px] [&>button]:col-span-2 [&>button]:justify-center [&>button]:h-10 md:[&>button]:h-auto">
                 <select
                   value={filterStaffUid}
                   onChange={(e) => setFilterStaffUid(e.target.value)}
@@ -902,91 +902,93 @@ export default function ControlStaffPage() {
               ) : (
                 <>
                   {/* Vista Móvil: Tarjetas individuales */}
-                  <div className="block lg:hidden divide-y divide-[#1C1C28]">
-                    {turnosFiltrados.map(t => (
-                      <div key={`mob-t-${t.id}`} className="p-4 space-y-2.5 hover:bg-zinc-900/30 transition">
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <div className="font-bold text-white text-sm">{t.staffNombre}</div>
-                            <div className="text-[11px] text-zinc-400 font-mono">CC: {t.staffIdentificacion}</div>
+                  <div className="block lg:hidden p-3 space-y-3">
+                    {turnosFiltrados.map(t => {
+                      const chips = [
+                        { k: 'HO', v: t.horasOrdinariasDiurnas, c: 'bg-zinc-900 text-zinc-200 border-zinc-700' },
+                        { k: 'RN', v: (t as any).recargoNocturno ?? (t as any).horasRecargoNocturno, c: 'bg-indigo-950/60 text-indigo-300 border-indigo-500/30' },
+                        { k: 'HED', v: t.horasExtraDiurna, c: 'bg-amber-950/60 text-amber-300 border-amber-500/30' },
+                        { k: 'HEN', v: t.horasExtraNocturna, c: 'bg-purple-950/60 text-purple-300 border-purple-500/30' },
+                      ].filter(x => Number(x.v) > 0);
+                      return (
+                      <div key={`mob-t-${t.id}`} className="bg-black/30 border border-[#1C1C28] rounded-2xl p-4 space-y-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="font-bold text-white text-base leading-tight break-words">{t.staffNombre}</div>
+                            <div className="text-[11px] text-zinc-500 font-mono mt-0.5">CC {t.staffIdentificacion}</div>
                           </div>
-                          <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => setDetalleTurno(t)}
-                              className="px-2 py-1 rounded-lg bg-emerald-950/60 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold flex items-center gap-1"
-                            >
-                              <Eye className="w-3.5 h-3.5" />
-                              <span>Detalles</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleOpenEditTurno(t)}
-                              className="p-1.5 rounded-lg bg-zinc-800 text-zinc-300 hover:text-white"
-                              title="Editar"
-                            >
-                              <Edit3 className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteTurno(t.id, t.staffNombre)}
-                              className="p-1.5 rounded-lg bg-red-950/60 text-red-400 hover:text-red-200"
-                              title="Eliminar"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                          <div className="text-right shrink-0">
+                            <div className="text-2xl font-black text-white font-mono leading-none">{t.horasTotalesEfectivas}h</div>
+                            <div className="text-[10px] text-zinc-500 uppercase mt-1">efectivas</div>
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
-                          <div className="flex items-center flex-wrap gap-1">
-                            <span className="text-white font-bold">{t.fecha}</span>
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          <div className="bg-zinc-900/70 rounded-xl px-3 py-2 border border-zinc-800">
+                            <div className="text-[10px] text-zinc-500 uppercase font-bold">Fecha</div>
+                            <div className="text-white font-semibold font-mono">{t.fecha}</div>
                             {t.fechaFin && t.fechaFin !== t.fecha && (
-                              <span className="text-[10px] font-mono text-purple-300 bg-purple-950/60 px-1.5 py-0.2 rounded border border-purple-500/30">
-                                🌙 Fin: {t.fechaFin}
-                              </span>
+                              <div className="text-[10px] text-purple-300 font-mono">🌙 Fin: {t.fechaFin}</div>
                             )}
-                            <span className="mx-1">•</span>
-                            <span className="text-white font-semibold">{formatHora12(t.horaEntrada, false)} - {formatHora12(t.horaSalida, false)}</span>
-                            {(t.horaEntrada === '12:00' || t.horaSalida === '12:00' || t.horaEntrada === '00:00' || t.horaSalida === '00:00') && (
-                              <span className="text-[10px] text-amber-400 font-semibold bg-amber-950/40 px-1.5 py-0.2 rounded border border-amber-500/20 ml-1">
-                                {t.horaEntrada === '12:00' && 'Entr: 12 PM Mediodía'}
-                                {t.horaEntrada === '00:00' && 'Entr: 12 AM Medianoche'}
-                                {t.horaSalida === '12:00' && 'Sal: 12 PM Mediodía'}
-                                {t.horaSalida === '00:00' && 'Sal: 12 AM Medianoche'}
-                              </span>
-                            )}
-                            {t.minutosDescanso > 0 && <span className="text-zinc-600 ml-1">({t.minutosDescanso}m desc.)</span>}
                           </div>
-                          <span className="text-white font-bold bg-zinc-900 px-2 py-0.5 rounded border border-zinc-800">
-                            {t.horasTotalesEfectivas}h
-                          </span>
+                          <div className="bg-zinc-900/70 rounded-xl px-3 py-2 border border-zinc-800">
+                            <div className="text-[10px] text-zinc-500 uppercase font-bold">Horario</div>
+                            <div className="text-white font-semibold">{formatHora12(t.horaEntrada, false)} – {formatHora12(t.horaSalida, false)}</div>
+                            {t.minutosDescanso > 0 && <div className="text-[10px] text-zinc-500">{t.minutosDescanso}m descanso</div>}
+                          </div>
                         </div>
 
-                        <div className="flex items-center gap-2 flex-wrap text-[11px]">
-                          <span className="px-2 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800">
-                            HO: {t.horasOrdinariasDiurnas}h
-                          </span>
-                          {t.totalHorasExtras > 0 ? (
-                            <span className="px-2 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-500/30 font-bold">
-                              +{t.totalHorasExtras}h Extra (HED: {t.horasExtraDiurna}h / HEN: {t.horasExtraNocturna}h)
+                        <div className="flex flex-wrap gap-1.5">
+                          {chips.map(ch => (
+                            <span key={ch.k} className={`px-2 py-1 rounded-lg border text-[11px] font-bold font-mono ${ch.c}`}>
+                              {ch.k} {ch.v}h
                             </span>
-                          ) : (
-                            <span className="text-zinc-600 text-[10px]">Sin extras</span>
+                          ))}
+                          {t.esDominicalOFestivo && (
+                            <span className="px-2 py-1 rounded-lg border text-[11px] font-bold bg-rose-950/60 text-rose-300 border-rose-500/30">
+                              {t.nombreFestivo ? `HEF · ${t.nombreFestivo}` : 'DOM'}
+                            </span>
+                          )}
+                          {t.totalHorasExtras > 0 && (
+                            <span className="px-2 py-1 rounded-lg border text-[11px] font-black bg-emerald-950/60 text-emerald-300 border-emerald-500/30">
+                              EXTRAS {t.totalHorasExtras}h
+                            </span>
                           )}
                           {t.horasFaltantes && t.horasFaltantes > 0 ? (
-                            <span className="px-2 py-0.5 rounded bg-amber-950/60 text-amber-400 border border-amber-500/30 font-bold">
+                            <span className="px-2 py-1 rounded-lg border text-[11px] font-bold bg-amber-950/60 text-amber-400 border-amber-500/30">
                               ⚠️ {t.horasFaltantes}h faltantes
                             </span>
                           ) : null}
-                          {t.esDominicalOFestivo && (
-                            <span className="px-2 py-0.5 rounded bg-rose-950/60 text-rose-300 border border-rose-500/30 font-bold">
-                              {t.nombreFestivo || 'Dominical'}
-                            </span>
-                          )}
+                        </div>
+
+                        <div className="grid grid-cols-[1fr_auto_auto] gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setDetalleTurno(t)}
+                            className="h-10 rounded-xl bg-emerald-950/60 text-emerald-400 border border-emerald-500/30 text-xs font-bold flex items-center justify-center gap-1.5"
+                          >
+                            <Eye className="w-4 h-4" /> Ver detalle
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditTurno(t)}
+                            className="w-10 h-10 rounded-xl bg-zinc-800 text-zinc-200 border border-zinc-700 flex items-center justify-center"
+                            title="Editar"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteTurno(t.id, t.staffNombre)}
+                            className="w-10 h-10 rounded-xl bg-red-950/60 text-red-400 border border-red-500/30 flex items-center justify-center"
+                            title="Eliminar"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
 
                   {/* Vista Desktop: Tabla estructurada */}
@@ -1330,8 +1332,8 @@ export default function ControlStaffPage() {
       {/* MODAL 1: FORMULARIO REGISTRAR / EDITAR TURNO                   */}
       {/* ============================================================== */}
       {showTurnoModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-[#0E0E14] border border-[#1C1C28] rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-[#0E0E14] border border-[#1C1C28] rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto shadow-2xl">
             <div className="p-5 border-b border-[#1C1C28] flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-red-950/70 border border-red-500/40 rounded-xl text-red-400">
@@ -1552,7 +1554,7 @@ export default function ControlStaffPage() {
                 <label className="text-xs font-bold text-zinc-300 uppercase tracking-wider block mb-1">
                   Tiempo de Descanso / Almuerzo (Minutos)
                 </label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[0, 30, 60, 90].map(m => (
                     <button
                       key={m}
@@ -1631,8 +1633,8 @@ export default function ControlStaffPage() {
       {/* MODAL 2: DETALLES DEL TURNO POST-GUARDADO / CONSULTA           */}
       {/* ============================================================== */}
       {detalleTurno && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-[#0E0E14] border border-[#1C1C28] rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-[#0E0E14] border border-[#1C1C28] rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto shadow-2xl">
             <div className="p-5 border-b border-[#1C1C28] flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-emerald-950/70 border border-emerald-500/40 rounded-xl text-emerald-400">

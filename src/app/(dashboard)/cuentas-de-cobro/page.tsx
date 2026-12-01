@@ -1390,7 +1390,7 @@ export default function CuentasDeCobroPage() {
           </div>
 
           {/* Quick Link to Códigos & Actions */}
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="grid grid-cols-2 lg:flex lg:flex-wrap items-center gap-2 lg:gap-3 [&>*]:justify-center [&>*]:h-11 lg:[&>*]:h-auto">
             <Link 
               href="/codigos" 
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold font-inter text-xs tracking-wider uppercase bg-[#12121A] hover:bg-zinc-800 text-cyan-400 border border-cyan-500/30 transition-all hover:border-cyan-400"
@@ -1474,7 +1474,7 @@ export default function CuentasDeCobroPage() {
         {/* Filters & Search Toolbar */}
         <div className="bg-[#12121A]/90 border border-[#1C1C28] rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl">
           {/* Sub-tabs / Filters */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex md:flex-wrap items-center gap-2 overflow-x-auto -mx-1 px-1 pb-1 md:pb-0 whitespace-nowrap">
             {[
               { id: 'todas', label: 'Todas las Cuentas', count: cuentasDeCobroList.length },
               { id: 'ap', label: 'Archivo Plano (AP)', count: kpis.totalAP },
@@ -1512,8 +1512,115 @@ export default function CuentasDeCobroPage() {
           </div>
         </div>
 
+        {/* MOBILE CARDS */}
+        <div className="md:hidden space-y-3">
+          {loading ? (
+            <div className="py-10 text-center text-zinc-500 text-sm">
+              <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-[#C8102E]" />
+              Cargando cuentas de cobro...
+            </div>
+          ) : filteredCuentasDeCobro.length === 0 ? (
+            <div className="bg-[#12121A]/90 border border-[#1C1C28] rounded-2xl py-10 text-center text-zinc-500 text-sm">
+              No se encontraron cuentas de cobro registradas.
+            </div>
+          ) : (
+            filteredCuentasDeCobro.map((c) => {
+              const valorBruto = Number(c.valor) || 0;
+              const retPorc = c.retencionPorcentaje || 0;
+              const retValor = valorBruto * (retPorc / 100);
+              const neto = valorBruto - retValor;
+              const isAP = c.centroCosto === 'AP - ARCHIVO PLANO' || c.origen === 'AP - ARCHIVO PLANO' || Boolean(c.consecutivoArchivo);
+              const estado = c.estadoAprobacion === 'aprobado'
+                ? { t: 'Realizado', cls: 'bg-emerald-950/60 border-emerald-500/40 text-emerald-400' }
+                : c.estadoAprobacion === 'rechazado'
+                  ? { t: 'Rechazado', cls: 'bg-rose-950/60 border-rose-500/40 text-rose-400' }
+                  : { t: 'Pendiente', cls: 'bg-amber-950/60 border-amber-500/40 text-amber-300' };
+              return (
+                <div key={`m-${c.id}`} className="bg-[#12121A]/90 border border-[#1C1C28] rounded-2xl p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="font-mono font-bold text-white text-sm">
+                      {c.id}
+                      {c.consecutivoArchivo && <span className="ml-2 text-[10px] text-purple-400 font-sans">AP #{c.consecutivoArchivo}</span>}
+                    </div>
+                    <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border ${estado.cls}`}>{estado.t}</span>
+                  </div>
+
+                  <div>
+                    <div className="font-black text-white uppercase text-base leading-snug break-words">
+                      {getResolvedTitular(c)}
+                      <span className={`ml-2 align-middle px-1.5 py-0.5 rounded text-[9px] font-bold border ${
+                        isAP ? 'bg-purple-950/80 border-purple-500/40 text-purple-300'
+                          : c.esNoRegistrado ? 'bg-amber-950/80 border-amber-500/40 text-amber-300'
+                          : 'bg-blue-950/80 border-blue-500/40 text-blue-300'
+                      }`}>
+                        {isAP ? 'AP' : c.esNoRegistrado ? 'NO REGISTRADO' : 'STAFF'}
+                      </span>
+                    </div>
+                    <div className="text-xs text-zinc-400 mt-0.5">
+                      {c.documentoIdentificacion || 'N/A'} · {c.ciudad || 'Bello, Antioquia'}
+                    </div>
+                    <div className="text-[11px] text-zinc-500 mt-0.5">
+                      Emisión: {c.fecha || (c.cobradoEl ? c.cobradoEl.substring(0, 10) : (c.creadoEl ? c.creadoEl.substring(0, 10) : 'N/A'))}
+                    </div>
+                  </div>
+
+                  <div className="text-xs text-zinc-200 break-words">{c.descripcion}</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {c.centroCosto && (
+                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-zinc-800 text-zinc-300 border border-zinc-700">CCO: {c.centroCosto}</span>
+                    )}
+                    {c.fechaEventoDesde ? (
+                      <span className="px-2 py-0.5 rounded text-[10px] font-medium text-emerald-400 bg-emerald-950/60 border border-emerald-500/30">
+                        Servicio: {c.fechaEventoDesde}{c.fechaEventoHasta && c.fechaEventoHasta !== c.fechaEventoDesde ? ` → ${c.fechaEventoHasta}` : ''}
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold text-amber-400 bg-amber-950/60 border border-amber-500/40">Sin fechas de servicio</span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 bg-black/40 border border-[#1C1C28] rounded-xl p-2.5 text-center">
+                    <div>
+                      <div className="text-[9px] uppercase text-zinc-500 font-bold">Bruto</div>
+                      <div className="font-mono font-bold text-white text-xs">${valorBruto.toLocaleString()}</div>
+                    </div>
+                    <div>
+                      <div className="text-[9px] uppercase text-zinc-500 font-bold">Ret. {retPorc}%</div>
+                      <div className="font-mono font-bold text-amber-400 text-xs">-${retValor.toLocaleString()}</div>
+                    </div>
+                    <div>
+                      <div className="text-[9px] uppercase text-zinc-500 font-bold">Neto</div>
+                      <div className="font-mono font-black text-emerald-400 text-xs">${neto.toLocaleString()}</div>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2">
+                    {c.estadoAprobacion !== 'aprobado' && (
+                      <button type="button" onClick={() => handleStartAprobar(c)}
+                        className="flex-1 h-10 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-400 text-xs font-bold flex items-center justify-center gap-1.5">
+                        <CheckCircle className="w-4 h-4" /> Aprobar
+                      </button>
+                    )}
+                    <button type="button" onClick={() => handleViewCuentaCobro(c)}
+                      className="flex-1 h-10 rounded-xl bg-zinc-800 border border-cyan-500/30 text-cyan-400 text-xs font-bold flex items-center justify-center gap-1.5">
+                      <Printer className="w-4 h-4" /> Imprimir
+                    </button>
+                    <button type="button" onClick={() => openDetalles(c)} title="Editar"
+                      className="w-10 h-10 shrink-0 rounded-xl bg-zinc-800 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+                      <Edit3 className="w-4 h-4" />
+                    </button>
+                    <button type="button" onClick={() => handleDeleteCodigo(c.id)} title="Eliminar"
+                      className="w-10 h-10 shrink-0 rounded-xl bg-zinc-800 border border-red-500/30 text-red-400 flex items-center justify-center">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
         {/* Main Cuentas de Cobro Table */}
-        <div className="bg-[#12121A]/90 border border-[#1C1C28] rounded-2xl overflow-hidden shadow-2xl">
+        <div className="hidden md:block bg-[#12121A]/90 border border-[#1C1C28] rounded-2xl overflow-hidden shadow-2xl">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-black/60 border-b border-[#1C1C28] text-zinc-400 uppercase tracking-wider font-bold">
@@ -1696,12 +1803,12 @@ export default function CuentasDeCobroPage() {
       {/* MODAL 1: SUBIR ARCHIVO PLANO (AP) */}
       <AnimatePresence>
         {showArchivoPlanoModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
             <motion.div 
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#12121A] border border-purple-500/40 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
+              className="bg-[#12121A] border border-purple-500/40 rounded-t-2xl sm:rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
             >
               {/* Modal Header */}
               <div className="p-5 border-b border-[#1C1C28] flex items-center justify-between bg-black/40">
@@ -1892,12 +1999,12 @@ export default function CuentasDeCobroPage() {
       {/* MODAL 2: CREAR CUENTA DE COBRO (INDIVIDUAL) */}
       <AnimatePresence>
         {showCreateModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
             <motion.div 
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#12121A] border border-[#C8102E]/40 rounded-2xl w-full max-w-xl flex flex-col overflow-hidden shadow-2xl"
+              className="bg-[#12121A] border border-[#C8102E]/40 rounded-t-2xl sm:rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-y-auto shadow-2xl"
             >
               {/* Header */}
               <div className="p-5 border-b border-[#1C1C28] flex items-center justify-between bg-black/40">
@@ -2223,12 +2330,12 @@ export default function CuentasDeCobroPage() {
       {/* MODAL 3: DETALLES / EDITAR */}
       <AnimatePresence>
         {showDetallesModal && selectedCodigo && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85 backdrop-blur-md">
             <motion.div 
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#12121A] border border-[#1C1C28] rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl"
+              className="bg-[#12121A] border border-[#1C1C28] rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl"
             >
               <div className="flex items-center justify-between border-b border-[#1C1C28] pb-3">
                 <div>
@@ -2471,12 +2578,12 @@ export default function CuentasDeCobroPage() {
       {/* MODAL DE APROBACIÓN CON CCO OBLIGATORIO Y FECHA EDITABLE */}
       <AnimatePresence>
         {showApprovalModal && approvingCodigo && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-md">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#0A0A0F] border border-[#222222] rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl"
+              className="bg-[#0A0A0F] border border-[#222222] rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto shadow-2xl"
             >
               <div className="p-6 border-b border-[#1A1A1A] flex items-center justify-between">
                 <div>
@@ -2708,7 +2815,7 @@ export default function CuentasDeCobroPage() {
                       </div>
                     )}
 
-                    <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto sm:justify-end [&>button]:justify-center [&>button:last-child]:col-span-2">
                       <button
                         type="button"
                         onClick={handlePreviewFromApproval}

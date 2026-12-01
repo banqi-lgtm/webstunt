@@ -1088,17 +1088,17 @@ export default function CentrosDeCostoPage() {
               </Link>
             </div>
             <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-amber-950/40 border border-amber-500/30 rounded-xl">
-                <Building2 className="w-6 h-6 text-amber-400" />
+              <div className="p-2 md:p-2.5 bg-amber-950/40 border border-amber-500/30 rounded-xl shrink-0">
+                <Building2 className="w-5 h-5 md:w-6 md:h-6 text-amber-400" />
               </div>
-              <div>
-                <h1 className="text-2xl font-black text-white tracking-wide flex items-center gap-2">
-                  CENTROS DE COSTO (CCO)
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-300 border border-amber-500/40">
+              <div className="min-w-0">
+                <h1 className="text-lg md:text-2xl font-black text-white tracking-wide flex items-center gap-2 flex-wrap">
+                  CENTROS DE COSTO
+                  <span className="text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-300 border border-amber-500/40">
                     OFICIAL
                   </span>
                 </h1>
-                <p className="text-xs text-zinc-400">
+                <p className="hidden md:block text-xs text-zinc-400">
                   Gestión integral de eventos y CCOs con Ciudad, Periodo de prestación del servicio y cálculo automático de Estado
                 </p>
               </div>
@@ -1106,12 +1106,21 @@ export default function CentrosDeCostoPage() {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="grid grid-cols-2 md:flex md:items-center gap-2 md:flex-wrap">
+            <button
+              type="button"
+              onClick={() => setShowCreateModal(true)}
+              className="col-span-2 md:order-last h-11 md:h-auto px-4 py-2.5 rounded-xl bg-[#C8102E] hover:bg-red-700 text-white text-sm md:text-xs font-bold flex items-center justify-center gap-2 transition shadow-lg shadow-red-950/50"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Nuevo Centro de Costo</span>
+            </button>
+
             <button
               type="button"
               onClick={handleImportFromExcel}
               disabled={isImporting}
-              className="px-3.5 py-2.5 rounded-xl bg-purple-950/60 hover:bg-purple-900 border border-purple-500/40 text-purple-300 text-xs font-bold flex items-center gap-2 transition disabled:opacity-50 shadow-md"
+              className="h-10 md:h-auto px-3 py-2.5 rounded-xl bg-purple-950/60 hover:bg-purple-900 border border-purple-500/40 text-purple-300 text-xs font-bold flex items-center justify-center gap-2 transition disabled:opacity-50 shadow-md"
               title="Sincronizar centros de costo desde public/ccos.xlsx"
             >
               {isImporting ? (
@@ -1119,26 +1128,17 @@ export default function CentrosDeCostoPage() {
               ) : (
                 <RefreshCw className="w-4 h-4 text-purple-400" />
               )}
-              <span>{isImporting ? 'Sincronizando...' : 'Sincronizar ccos.xlsx'}</span>
+              <span>{isImporting ? 'Sincronizando...' : 'Sincronizar'}</span>
             </button>
 
             <button
               type="button"
               onClick={handleExportExcel}
-              className="px-3.5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-bold flex items-center gap-2 transition"
+              className="h-10 md:h-auto px-3 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-bold flex items-center justify-center gap-2 transition"
               title="Descargar listado en Excel con Ciudades y Fechas"
             >
               <Download className="w-4 h-4 text-emerald-400" />
               <span>Exportar Excel</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowCreateModal(true)}
-              className="px-4 py-2.5 rounded-xl bg-[#C8102E] hover:bg-red-700 text-white text-xs font-bold flex items-center gap-2 transition shadow-lg shadow-red-950/50"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Nuevo Centro de Costo</span>
             </button>
           </div>
         </div>
@@ -1193,14 +1193,14 @@ export default function CentrosDeCostoPage() {
             />
           </div>
 
-          <div className="flex items-center gap-2 w-full md:w-auto flex-wrap">
+          <div className="flex flex-col md:flex-row md:items-center gap-2 w-full md:w-auto md:flex-wrap">
             {/* Estado filter */}
-            <div className="flex items-center gap-1 bg-black/40 border border-[#1C1C28] rounded-xl p-1 text-xs">
-              <span className="text-[10px] text-zinc-500 px-2 font-bold uppercase">Estado:</span>
+            <div className="flex items-center gap-1 bg-black/40 border border-[#1C1C28] rounded-xl p-1 text-xs overflow-x-auto whitespace-nowrap">
+              <span className="text-[10px] text-zinc-500 px-2 font-bold uppercase shrink-0">Estado:</span>
               <button
                 type="button"
                 onClick={() => setEstadoFilter('todos')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                className={`shrink-0 px-3 py-1.5 md:px-2.5 md:py-1 rounded-lg text-xs font-semibold transition ${
                   estadoFilter === 'todos' ? 'bg-[#C8102E] text-white' : 'text-zinc-400 hover:text-white'
                 }`}
               >
@@ -1211,7 +1211,7 @@ export default function CentrosDeCostoPage() {
                   key={est.id}
                   type="button"
                   onClick={() => setEstadoFilter(est.id)}
-                  className={`px-2 py-1 rounded-lg text-xs font-semibold transition ${
+                  className={`shrink-0 px-3 py-1.5 md:px-2 md:py-1 rounded-lg text-xs font-semibold transition ${
                     estadoFilter === est.id ? 'bg-zinc-800 text-white font-bold' : 'text-zinc-400 hover:text-white'
                   }`}
                 >
@@ -1220,12 +1220,13 @@ export default function CentrosDeCostoPage() {
               ))}
             </div>
 
+            <div className="grid grid-cols-2 md:flex gap-2">
             {/* Ciudad filter */}
             {availableCiudades.length > 0 && (
               <select
                 value={ciudadFilter}
                 onChange={(e) => setCiudadFilter(e.target.value)}
-                className="bg-black/50 border border-[#1C1C28] rounded-xl px-3 py-1.5 text-xs text-zinc-300 outline-none cursor-pointer"
+                className="h-10 md:h-auto w-full md:w-auto bg-black/50 border border-[#1C1C28] rounded-xl px-3 py-1.5 text-xs text-zinc-300 outline-none cursor-pointer"
               >
                 <option value="todos">Todas las ciudades</option>
                 {availableCiudades.map(c => (
@@ -1239,7 +1240,7 @@ export default function CentrosDeCostoPage() {
               <select
                 value={mesFilter}
                 onChange={(e) => setMesFilter(e.target.value)}
-                className="bg-black/50 border border-[#1C1C28] rounded-xl px-3 py-1.5 text-xs text-zinc-300 outline-none cursor-pointer"
+                className="h-10 md:h-auto w-full md:w-auto bg-black/50 border border-[#1C1C28] rounded-xl px-3 py-1.5 text-xs text-zinc-300 outline-none cursor-pointer"
               >
                 <option value="todos">Todos los meses</option>
                 {availableMeses.map(m => (
@@ -1259,17 +1260,102 @@ export default function CentrosDeCostoPage() {
                   setSinPeriodoFilter(false);
                   setSearchQuery('');
                 }}
-                className="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white text-xs transition"
+                className="col-span-2 h-10 md:h-auto px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white text-xs transition"
                 title="Limpiar filtros"
               >
-                Limpiar
+                Limpiar filtros
               </button>
             )}
+            </div>
           </div>
         </div>
 
+        {/* MOBILE CARDS */}
+        <div className="md:hidden space-y-3">
+          {filteredCentros.length === 0 ? (
+            <div className="bg-[#0E0E14] border border-[#1C1C28] rounded-2xl py-10 px-4 text-center text-zinc-500 text-sm">
+              <Building2 className="w-8 h-8 text-zinc-600 mx-auto mb-2 opacity-50" />
+              No se encontraron Centros de Costo con los filtros actuales.
+            </div>
+          ) : (
+            filteredCentros.map((c) => {
+              const estadoObj = ESTADOS_DISPONIBLES.find(e => e.id.toLowerCase() === c.estado.toLowerCase()) || {
+                label: c.estado,
+                color: 'bg-zinc-800 text-zinc-300 border-zinc-700'
+              };
+              const hasPeriodo = c.fecha && c.fecha !== 'Por definir';
+              const rango = c.fechaInicio && c.fechaFin
+                ? { start: c.fechaInicio, end: c.fechaFin }
+                : parseDateRange(c.fecha, c.mes || '');
+              return (
+                <div key={`m-${c.id}`} className="bg-[#0E0E14] border border-[#1C1C28] rounded-2xl p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border ${estadoObj.color}`}>
+                      <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
+                      {estadoObj.label}
+                    </span>
+                    {c.mes && (
+                      <span className="px-2.5 py-0.5 rounded text-[10px] font-bold bg-zinc-800 text-zinc-300 border border-zinc-700">
+                        {c.mes}
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="font-black text-white text-base leading-snug uppercase break-words">{c.nombre}</h3>
+
+                  <div className="grid grid-cols-1 gap-1.5 text-sm">
+                    <div className="flex items-center gap-2 text-zinc-300">
+                      <MapPin className="w-4 h-4 text-rose-500 shrink-0" />
+                      <span>{c.ciudad || 'N/A'}</span>
+                    </div>
+                    <div className="flex items-start gap-2 text-zinc-300">
+                      <Calendar className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
+                      {hasPeriodo ? (
+                        <div>
+                          <span className="font-semibold text-zinc-200">{c.fecha}</span>
+                          {rango.start && (
+                            <span className="block text-[11px] text-zinc-500 font-mono">
+                              {rango.start}{rango.end && rango.end !== rango.start ? ` al ${rango.end}` : ''}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-amber-300 font-semibold">Periodo por definir</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {c.observaciones && (
+                    <div className="text-xs bg-black/40 px-3 py-2 rounded-lg border border-zinc-800/80">
+                      <span className="text-amber-400 font-bold">Nota: </span>
+                      <span className="text-zinc-400">{c.observaciones}</span>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => openEdit(c)}
+                      className="h-10 rounded-xl bg-amber-950/40 border border-amber-500/30 text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
+                    >
+                      <Edit3 className="w-4 h-4" /> Editar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteCCO(c)}
+                      className="h-10 rounded-xl bg-rose-950/40 border border-rose-500/30 text-rose-300 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
+                    >
+                      <Trash2 className="w-4 h-4" /> Eliminar
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
         {/* MAIN TABLE */}
-        <div className="bg-[#0E0E14] border border-[#1C1C28] rounded-2xl overflow-hidden shadow-2xl">
+        <div className="hidden md:block bg-[#0E0E14] border border-[#1C1C28] rounded-2xl overflow-hidden shadow-2xl">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-black/60 border-b border-[#1C1C28] text-zinc-400 font-bold uppercase tracking-wider">
@@ -1410,12 +1496,12 @@ export default function CentrosDeCostoPage() {
       {/* MODAL 1: CREAR CENTRO DE COSTO */}
       <AnimatePresence>
         {showCreateModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-md">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#12121A] border border-[#C8102E]/40 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl"
+              className="bg-[#12121A] border border-[#C8102E]/40 rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto shadow-2xl"
             >
               <div className="p-5 border-b border-[#1C1C28] flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
@@ -1454,7 +1540,7 @@ export default function CentrosDeCostoPage() {
                 </div>
 
                 {/* Ciudad y Mes */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-xs font-bold text-zinc-300 uppercase tracking-wider block mb-1">
                       Ciudad
@@ -1566,7 +1652,7 @@ export default function CentrosDeCostoPage() {
                   />
                 </div>
 
-                <div className="p-4 bg-black/40 border-t border-[#1C1C28] flex items-center justify-end gap-2 -mx-5 -mb-5">
+                <div className="sticky bottom-0 p-4 bg-[#0c0c12] border-t border-[#1C1C28] grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 -mx-5 -mb-5">
                   <button
                     type="button"
                     onClick={() => setShowCreateModal(false)}
@@ -1577,7 +1663,7 @@ export default function CentrosDeCostoPage() {
                   <button
                     type="submit"
                     disabled={isSaving}
-                    className="px-5 py-2.5 rounded-xl bg-[#C8102E] hover:bg-red-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-red-950/50"
+                    className="px-5 py-2.5 rounded-xl bg-[#C8102E] hover:bg-red-700 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-red-950/50"
                   >
                     {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     <span>Guardar Centro de Costo</span>
@@ -1592,12 +1678,12 @@ export default function CentrosDeCostoPage() {
       {/* MODAL 2: EDITAR CENTRO DE COSTO, CIUDAD Y PERIODO */}
       <AnimatePresence>
         {showEditModal && selectedCentro && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-md">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#12121A] border border-amber-500/40 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl"
+              className="bg-[#12121A] border border-amber-500/40 rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto shadow-2xl"
             >
               <div className="p-5 border-b border-[#1C1C28] flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
@@ -1634,7 +1720,7 @@ export default function CentrosDeCostoPage() {
                 </div>
 
                 {/* Ciudad y Mes */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-xs font-bold text-zinc-300 uppercase tracking-wider block mb-1">
                       Ciudad
@@ -1745,7 +1831,7 @@ export default function CentrosDeCostoPage() {
                   />
                 </div>
 
-                <div className="p-4 bg-black/40 border-t border-[#1C1C28] flex items-center justify-end gap-2 -mx-5 -mb-5">
+                <div className="sticky bottom-0 p-4 bg-[#0c0c12] border-t border-[#1C1C28] grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 -mx-5 -mb-5">
                   <button
                     type="button"
                     onClick={() => setShowEditModal(false)}
@@ -1756,7 +1842,7 @@ export default function CentrosDeCostoPage() {
                   <button
                     type="submit"
                     disabled={isSaving}
-                    className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-amber-950/50"
+                    className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-amber-950/50"
                   >
                     {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     <span>Guardar Cambios</span>
