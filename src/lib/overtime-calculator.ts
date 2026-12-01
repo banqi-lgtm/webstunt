@@ -482,3 +482,54 @@ export function calculateOvertimeColombia(input: InputTurnoStaff): ResultadoCalc
     desgloseTexto,
   };
 }
+
+// ============================================================
+// VALOR DEL DÍA (tarifas por hora vigentes)
+// ============================================================
+export const TARIFAS_HORA = {
+  HO: 8338,          // Hora ordinaria diurna
+  RN: 11256,         // Hora nocturna ordinaria (8338 + 35%)
+  HED: 10422,        // Hora extra diurna (25%)
+  HEN: 14591,        // Hora extra nocturna (75%)
+  DOM_FEST: 15842,   // Hora ordinaria dominical/festiva diurna (90%)
+  DOM_FEST_N: 18760, // Hora ordinaria dominical/festiva nocturna (125%)
+  HED_DF: 17926,     // Hora extra diurna dominical/festiva (115%)
+  HEN_DF: 22095,     // Hora extra nocturna dominical/festiva (165%)
+};
+
+type HorasValor = {
+  horasTotalesEfectivas?: number; totalHorasExtras?: number;
+  horasOrdinariasDiurnas?: number; horasRecargoNocturno?: number;
+  horasExtraDiurna?: number; horasExtraNocturna?: number;
+  horasDominicalOrdinaria?: number; horasFestivoOrdinaria?: number;
+  horasExtraDominicalDiurna?: number; horasExtraDominicalNocturna?: number;
+  horasExtraFestivoDiurna?: number; horasExtraFestivoNocturna?: number;
+};
+
+export function calcularValorDia(r: HorasValor) {
+  const n = (v?: number) => Number(v) || 0;
+  const T = TARIFAS_HORA;
+  const ho = n(r.horasOrdinariasDiurnas);
+  const df = n(r.horasDominicalOrdinaria) + n(r.horasFestivoOrdinaria);
+  const rn = n(r.horasRecargoNocturno);
+  const ordinariasTotales = Math.max(0, n(r.horasTotalesEfectivas) - n(r.totalHorasExtras));
+  // RN en día hábil = horas ordinarias que no son HO ni DOM/FEST
+  const rnHabil = Math.min(rn, Math.max(0, ordinariasTotales - ho - df));
+  // RN que se solapa con DOM/FEST (nocturna dominical/festiva)
+  const rnDF = Math.min(df, Math.max(0, rn - rnHabil));
+
+  const valorOrdinario =
+    ho * T.HO + rnHabil * T.RN + (df - rnDF) * T.DOM_FEST + rnDF * T.DOM_FEST_N;
+  const valorExtras =
+    n(r.horasExtraDiurna) * T.HED + n(r.horasExtraNocturna) * T.HEN +
+    (n(r.horasExtraDominicalDiurna) + n(r.horasExtraFestivoDiurna)) * T.HED_DF +
+    (n(r.horasExtraDominicalNocturna) + n(r.horasExtraFestivoNocturna)) * T.HEN_DF;
+
+  return {
+    valorOrdinario: Math.round(valorOrdinario),
+    valorExtras: Math.round(valorExtras),
+    valorTotal: Math.round(valorOrdinario + valorExtras),
+  };
+}
+
+export const formatCOP = (v: number) => '$' + Math.round(v || 0).toLocaleString('es-CO');

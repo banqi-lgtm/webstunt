@@ -18,7 +18,9 @@ import {
   formatHora12,
   getInfoPeriodoHora,
   getDiaSiguiente,
-  horaAMinutos
+  horaAMinutos,
+  calcularValorDia,
+  formatCOP,
 } from '@/lib/overtime-calculator';
 import { isDominicalOFestivoColombia } from '@/lib/colombian-holidays';
 
@@ -1007,6 +1009,14 @@ export function PersonalLogeoStaff({ userUid, userName, userDocument }: Personal
               />
             </div>
 
+              {liveCalculation.horasTotalesEfectivas > 0 && (
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3 space-y-1.5">
+                  <div className="text-[11px] font-black uppercase tracking-wider text-emerald-300">Valor del día</div>
+                  <div className="flex justify-between text-xs"><span className="text-zinc-400">Horas ordinarias (7h)</span><span className="font-mono text-white">{formatCOP(calcularValorDia(liveCalculation).valorOrdinario)}</span></div>
+                  <div className="flex justify-between text-xs"><span className="text-zinc-400">Horas extra / recargos</span><span className="font-mono text-amber-300">{formatCOP(calcularValorDia(liveCalculation).valorExtras)}</span></div>
+                  <div className="flex justify-between items-baseline border-t border-emerald-500/20 pt-1.5"><span className="text-xs font-bold text-emerald-300">TOTAL DÍA</span><span className="font-mono text-lg font-black text-emerald-300">{formatCOP(calcularValorDia(liveCalculation).valorTotal)}</span></div>
+                </div>
+              )}
             {/* ACTION BUTTON (GRANDE Y FÁCIL DE TOCAR EN MÓVIL) */}
             <button
               type="submit"
@@ -1180,6 +1190,7 @@ export function PersonalLogeoStaff({ userUid, userName, userDocument }: Personal
                         <th className="px-3 py-3">Horario</th>
                         <th className="px-3 py-3 text-center">Efectivas</th>
                         <th className="px-3 py-3 text-center">Extras</th>
+                        <th className="px-3 py-3 text-right">Valor Día</th>
                         <th className="px-3 py-3">Novedad</th>
                         <th className="px-3 py-3 text-right">Acciones</th>
                       </tr>
@@ -1231,6 +1242,10 @@ export function PersonalLogeoStaff({ userUid, userName, userDocument }: Personal
                             ) : (
                               <span className="text-zinc-600 font-mono text-xs">-</span>
                             )}
+                          </td>
+
+                          <td className="px-3 py-3 text-right whitespace-nowrap font-mono text-xs font-bold text-emerald-300">
+                            {formatCOP(calcularValorDia(t).valorTotal)}
                           </td>
 
                           <td className="px-3 py-3 max-w-[140px] truncate text-[11px] text-zinc-400">
@@ -1593,7 +1608,13 @@ export function PersonalLogeoStaff({ userUid, userName, userDocument }: Personal
                 </div>
               </div>
 
-              {/* Banner de Horas Faltantes si no cumplió la jornada de 7h */}
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3 space-y-1.5">
+                  <div className="text-[11px] font-black uppercase tracking-wider text-emerald-300">Valor del día</div>
+                  <div className="flex justify-between text-xs"><span className="text-zinc-400">Horas ordinarias (7h)</span><span className="font-mono text-white">{formatCOP(calcularValorDia(detalleTurno).valorOrdinario)}</span></div>
+                  <div className="flex justify-between text-xs"><span className="text-zinc-400">Horas extra / recargos</span><span className="font-mono text-amber-300">{formatCOP(calcularValorDia(detalleTurno).valorExtras)}</span></div>
+                  <div className="flex justify-between items-baseline border-t border-emerald-500/20 pt-1.5"><span className="text-xs font-bold text-emerald-300">TOTAL DÍA</span><span className="font-mono text-lg font-black text-emerald-300">{formatCOP(calcularValorDia(detalleTurno).valorTotal)}</span></div>
+                </div>
+                {/* Banner de Horas Faltantes si no cumplió la jornada de 7h */}
               {typeof detalleTurno.horasFaltantes === 'number' && detalleTurno.horasFaltantes > 0 && (
                 <div className="p-2.5 rounded-lg bg-amber-950/50 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />

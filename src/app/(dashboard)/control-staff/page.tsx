@@ -22,7 +22,9 @@ import {
   formatHora12,
   getInfoPeriodoHora,
   getDiaSiguiente,
-  horaAMinutos
+  horaAMinutos,
+  calcularValorDia,
+  formatCOP,
 } from '@/lib/overtime-calculator';
 import { isDominicalOFestivoColombia } from '@/lib/colombian-holidays';
 
@@ -992,6 +994,9 @@ export default function ControlStaffPage() {
                               ⚠️ {t.horasFaltantes}h faltantes
                             </span>
                           ) : null}
+                          <span className="px-2 py-1 rounded-lg border text-[11px] font-black bg-emerald-950/60 text-emerald-200 border-emerald-500/40">
+                            💰 {formatCOP(calcularValorDia(t).valorTotal)}
+                          </span>
                         </div>
 
                         <div className="grid grid-cols-[1fr_auto_auto] gap-2">
@@ -1038,6 +1043,7 @@ export default function ControlStaffPage() {
                           <th className="py-3 px-2 text-center">HEN (+75%)</th>
                           <th className="py-3 px-2 text-center">DOM / HEF</th>
                           <th className="py-3 px-2 text-center">Faltantes</th>
+                          <th className="py-3 px-2 text-right">Valor Día</th>
                           <th className="py-3 px-3">CCO / Origen</th>
                           <th className="py-3 px-4 text-right">Acciones</th>
                         </tr>
@@ -1109,6 +1115,9 @@ export default function ControlStaffPage() {
                                   {t.horasFaltantes}h
                                 </span>
                               ) : <span className="text-zinc-600">-</span>}
+                            </td>
+                            <td className="py-3 px-2 text-right font-mono whitespace-nowrap">
+                              <span className="text-emerald-300 font-bold">{formatCOP(calcularValorDia(t).valorTotal)}</span>
                             </td>
                             <td className="py-3 px-3">
                               <span className="text-[11px] text-zinc-300 block truncate max-w-[140px]" title={t.centroCosto}>
@@ -1582,6 +1591,12 @@ export default function ControlStaffPage() {
                 </div>
               )}
 
+              {(liveCalculation.horasTotalesEfectivas > 0) && (<div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3 space-y-1.5">
+                  <div className="text-[11px] font-black uppercase tracking-wider text-emerald-300">Valor del día</div>
+                  <div className="flex justify-between text-xs"><span className="text-zinc-400">Horas ordinarias (7h)</span><span className="font-mono text-white">{formatCOP(calcularValorDia(liveCalculation).valorOrdinario)}</span></div>
+                  <div className="flex justify-between text-xs"><span className="text-zinc-400">Horas extra / recargos</span><span className="font-mono text-amber-300">{formatCOP(calcularValorDia(liveCalculation).valorExtras)}</span></div>
+                  <div className="flex justify-between items-baseline border-t border-emerald-500/20 pt-1.5"><span className="text-xs font-bold text-emerald-300">TOTAL DÍA</span><span className="font-mono text-lg font-black text-emerald-300">{formatCOP(calcularValorDia(liveCalculation).valorTotal)}</span></div>
+                </div>)}
               {/* Descanso */}
               <div>
                 <label className="text-xs font-bold text-zinc-300 uppercase tracking-wider block mb-1">
@@ -1872,6 +1887,12 @@ export default function ControlStaffPage() {
                   </div>
                 </div>
 
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3 space-y-1.5">
+                  <div className="text-[11px] font-black uppercase tracking-wider text-emerald-300">Valor del día</div>
+                  <div className="flex justify-between text-xs"><span className="text-zinc-400">Horas ordinarias (7h)</span><span className="font-mono text-white">{formatCOP(calcularValorDia(detalleTurno).valorOrdinario)}</span></div>
+                  <div className="flex justify-between text-xs"><span className="text-zinc-400">Horas extra / recargos</span><span className="font-mono text-amber-300">{formatCOP(calcularValorDia(detalleTurno).valorExtras)}</span></div>
+                  <div className="flex justify-between items-baseline border-t border-emerald-500/20 pt-1.5"><span className="text-xs font-bold text-emerald-300">TOTAL DÍA</span><span className="font-mono text-lg font-black text-emerald-300">{formatCOP(calcularValorDia(detalleTurno).valorTotal)}</span></div>
+                </div>
                 {/* Banner de Horas Faltantes */}
                 {typeof detalleTurno.horasFaltantes === 'number' && detalleTurno.horasFaltantes > 0 && (
                   <div className="p-2.5 rounded-lg bg-amber-950/50 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
