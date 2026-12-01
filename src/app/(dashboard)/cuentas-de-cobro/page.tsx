@@ -1159,6 +1159,43 @@ export default function CuentasDeCobroPage() {
     setShowApprovalModal(true);
   };
 
+  // Al cambiar el CCO en el modal de aprobación, se guarda de inmediato
+  // para que la vista de impresión (PDF) refleje el cambio aunque aún no se apruebe.
+  const handleApprovalCCOChange = async (value: string) => {
+    setApprovalCCO(value);
+    if (!approvingCodigo || !value.trim()) return;
+    const cco = value.trim().toUpperCase();
+    const id = approvingCodigo.id;
+    setCodigos(prev => prev.map(c => c.id === id ? { ...c, centroCosto: cco } : c));
+    setApprovingCodigo(prev => prev ? { ...prev, centroCosto: cco } : prev);
+    if (selectedCodigo && selectedCodigo.id === id) {
+      setSelectedCodigo(prev => prev ? { ...prev, centroCosto: cco } : prev);
+    }
+    try {
+      await updateDoc(doc(db, 'codigos', id), { centroCosto: cco });
+    } catch (e) {
+      console.error(e);
+      toast({ title: 'No se pudo guardar el CCO', variant: 'destructive' });
+    }
+  };
+
+  // Vista previa / impresión desde el modal de aprobación con los valores actuales
+  const handlePreviewFromApproval = () => {
+    if (!approvingCodigo) return;
+    const matched = getConceptoItem(approvalConcepto);
+    const concepto = matched && !approvalConcepto.startsWith(matched.codigo)
+      ? `${matched.codigo} - ${matched.descripcion}`
+      : (approvalConcepto.trim() || approvingCodigo.descripcion);
+    handleViewCuentaCobro({
+      ...approvingCodigo,
+      centroCosto: approvalCCO.trim().toUpperCase() || approvingCodigo.centroCosto,
+      fechaEmision: approvalFechaEmision || approvingCodigo.fechaEmision,
+      fechaEventoDesde: approvalFechaEventoDesde || approvingCodigo.fechaEventoDesde,
+      fechaEventoHasta: approvalFechaEventoHasta || approvalFechaEventoDesde || approvingCodigo.fechaEventoHasta,
+      descripcion: concepto
+    } as Codigo);
+  };
+
   const handleAddNewCCO = async () => {
     if (!newCCOText.trim()) return;
     try {
@@ -1169,7 +1206,11 @@ export default function CuentasDeCobroPage() {
       if (!centrosCostoList.includes(ccoName)) {
         setCentrosCostoList(prev => [...prev, ccoName]);
       }
-      setApprovalCCO(ccoName);
+      if (showApprovalModal) {
+        await handleApprovalCCOChange(ccoName);
+      } else {
+        setApprovalCCO(ccoName);
+      }
       setUnregCentroCosto(ccoName);
       setEditCentroCosto(ccoName);
       setIsAddingNewCCO(false);
@@ -2598,7 +2639,7 @@ export default function CuentasDeCobroPage() {
                       <div className="relative flex-1">
                         <select
                           value={approvalCCO}
-                          onChange={(e) => setApprovalCCO(e.target.value)}
+                          onChange={(e) => handleApprovalCCOChange(e.target.value)}
                           className="w-full bg-black/50 border border-[#262626] focus:border-[#C8102E] rounded-lg h-10 px-3 text-xs text-white outline-none appearance-none cursor-pointer"
                         >
                           <option value="">[ SELECCIONAR CENTRO DE COSTO * ]</option>
@@ -2668,6 +2709,16 @@ export default function CuentasDeCobroPage() {
                     )}
 
                     <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                      <button
+                        type="button"
+                        onClick={handlePreviewFromApproval}
+                        disabled={isSubmittingApproval}
+                        className="px-3 py-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-cyan-400 border border-cyan-500/30 text-xs font-bold flex items-center gap-1.5 transition"
+                        title="Ver / Imprimir con los datos actuales"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                        <span>Vista previa</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => setShowApprovalModal(false)}
