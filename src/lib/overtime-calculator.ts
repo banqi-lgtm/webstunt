@@ -484,7 +484,7 @@ export function calculateOvertimeColombia(input: InputTurnoStaff): ResultadoCalc
 }
 
 // ============================================================
-// VALOR DEL DÕA (tarifas por hora vigentes)
+// VALOR DEL D√çA (tarifas por hora vigentes)
 // ============================================================
 export const TARIFAS_HORA = {
   HO: 8338,          // Hora ordinaria diurna
@@ -513,7 +513,7 @@ export function calcularValorDia(r: HorasValor) {
   const df = n(r.horasDominicalOrdinaria) + n(r.horasFestivoOrdinaria);
   const rn = n(r.horasRecargoNocturno);
   const ordinariasTotales = Math.max(0, n(r.horasTotalesEfectivas) - n(r.totalHorasExtras));
-  // RN en dÌa h·bil = horas ordinarias que no son HO ni DOM/FEST
+  // RN en d√≠a h√°bil = horas ordinarias que no son HO ni DOM/FEST
   const rnHabil = Math.min(rn, Math.max(0, ordinariasTotales - ho - df));
   // RN que se solapa con DOM/FEST (nocturna dominical/festiva)
   const rnDF = Math.min(df, Math.max(0, rn - rnHabil));
