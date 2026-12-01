@@ -23,25 +23,25 @@ export interface ResultadoCalculoHoras {
   horasTotalesEfectivas: number; // Tiempo trabajado real descontando descanso
   horasBrutasEstancia: number; // Tiempo total de presencia (salida - entrada)
   horasDescanso: number; // Minutos de descanso convertidos a horas
-  horasFaltantes: number; // Horas que faltaron para cumplir la jornada ordinaria de 7h
+  horasFaltantes: number; // Horas que faltaron para cumplir la jornada ordinaria de 8h
   
   // Ordinarias en días hábiles (Lunes a Sábado no festivos)
-  horasOrdinariasDiurnas: number; // 06:00 a 19:00 dentro de las 7h (1.0x)
-  horasRecargoNocturno: number; // 19:00 a 06:00 dentro de las 7h (+0.35x)
+  horasOrdinariasDiurnas: number; // 06:00 a 19:00 dentro de las 8h (1.0x)
+  horasRecargoNocturno: number; // 19:00 a 06:00 dentro de las 8h (+0.35x)
   
   // Extras en días hábiles
-  horasExtraDiurna: number; // HED (+0.25x / 1.25x) - Superan 7h de día (06:00 a 19:00)
-  horasExtraNocturna: number; // HEN (+0.75x / 1.75x) - Superan 7h de noche (19:00 a 06:00)
+  horasExtraDiurna: number; // HED (+0.25x / 1.25x) - Superan 8h de día (06:00 a 19:00)
+  horasExtraNocturna: number; // HEN (+0.75x / 1.75x) - Superan 8h de noche (19:00 a 06:00)
   
   // Domingos
-  horasDominicalOrdinaria: number; // Primeras 7h en domingo (+0.75x / 1.75x)
-  horasExtraDominicalDiurna: number; // Domingo superando 7h diurna (+1.00x / 2.00x)
-  horasExtraDominicalNocturna: number; // Domingo superando 7h nocturna (+1.50x / 2.50x)
+  horasDominicalOrdinaria: number; // Primeras 8h en domingo (+0.75x / 1.75x)
+  horasExtraDominicalDiurna: number; // Domingo superando 8h diurna (+1.00x / 2.00x)
+  horasExtraDominicalNocturna: number; // Domingo superando 8h nocturna (+1.50x / 2.50x)
   
   // Festivos oficiales Colombia
-  horasFestivoOrdinaria: number; // Primeras 7h en festivo (+0.75x / 1.75x)
-  horasExtraFestivoDiurna: number; // Festivo superando 7h diurna (+1.00x / 2.00x)
-  horasExtraFestivoNocturna: number; // Festivo superando 7h nocturna (+1.50x / 2.50x)
+  horasFestivoOrdinaria: number; // Primeras 8h en festivo (+0.75x / 1.75x)
+  horasExtraFestivoDiurna: number; // Festivo superando 8h diurna (+1.00x / 2.00x)
+  horasExtraFestivoNocturna: number; // Festivo superando 8h nocturna (+1.50x / 2.50x)
   
   // Totales consolidados
   totalHorasOrdinarias: number; // Ordinarias diurnas + dominicales ordinarias + festivas ordinarias
@@ -203,17 +203,19 @@ function toHoras(minutos: number): number {
 
 /**
  * Calcula con precisión legal colombiana las horas laborales basadas en la
- * JORNADA ORDINARIA DE 7 HORAS DIARIAS (Ley 2101 / 42 horas semanales).
+ * JORNADA ORDINARIA DE 8 HORAS DIARIAS (Ley 2101 / 42 horas semanales).
  * 
  * Reglas:
- * 1. Jornada ordinaria máxima diaria: 7 horas efectivas (420 min).
- * 2. Cada minuto de trabajo efectivo por encima de 420 min es HORA EXTRA.
+ * 1. Jornada ordinaria máxima diaria: 8 horas efectivas (480 min).
+ * 2. Cada minuto de trabajo efectivo por encima de 480 min es HORA EXTRA.
  * 3. Descanso: Se descuenta limpiamente del tiempo bruto sin fraccionar minutos.
  * 4. Días domingos: Considerados descanso legal. Si se trabajan, reciben recargo dominical (+75%) en ordinarias y 100%/150% en extras.
  * 5. Días festivos oficiales de Colombia: Identificados automáticamente con recargo festivo (+75%) en ordinarias y 100%/150% en extras.
- * 6. Horas faltantes: Si en día hábil laborado cumple menos de 7h, se calcula la diferencia.
+ * 6. Horas faltantes: Si en día hábil laborado cumple menos de 8h, se calcula la diferencia.
  * 7. Turnos que cruzan la medianoche: Si horaSalida < horaEntrada, se exige fechaFin para calcular los días exactos.
  */
+export const JORNADA_DIARIA_HORAS = 8;
+
 export function calculateOvertimeColombia(input: InputTurnoStaff): ResultadoCalculoHoras {
   const {
     fecha,
@@ -224,10 +226,8 @@ export function calculateOvertimeColombia(input: InputTurnoStaff): ResultadoCalc
     horarioLaboral = {},
   } = input;
 
-  // Jornada diaria ordinaria: 7 horas por defecto (420 min)
-  const jornadaMaxHoras = horarioLaboral.jornadaDiariaHoras && horarioLaboral.jornadaDiariaHoras > 0
-    ? horarioLaboral.jornadaDiariaHoras
-    : 7;
+  // Jornada diaria ordinaria: 8 horas fijas (480 min)
+  const jornadaMaxHoras = JORNADA_DIARIA_HORAS;
   const jornadaMaxMinutos = jornadaMaxHoras * 60;
 
   const valorHora = horarioLaboral.valorHoraOrdinaria || 0;
@@ -336,7 +336,7 @@ export function calculateOvertimeColombia(input: InputTurnoStaff): ResultadoCalc
     const esDiurno = hourOfDay >= 6 && hourOfDay < 19;
 
     // ¿Es minuto ordinario o minuto extra?
-    // Las primeras 7 horas (420 min) de trabajo efectivo son ORDINARIAS.
+    // Las primeras 8 horas (480 min) de trabajo efectivo son ORDINARIAS.
     // Del minuto 421 en adelante son EXTRAS.
     const esMinutoOrdinario = minutosEfectivosAcumulados < jornadaMaxMinutos;
 
@@ -359,7 +359,7 @@ export function calculateOvertimeColombia(input: InputTurnoStaff): ResultadoCalc
         }
       }
     } else {
-      // Es hora extra (superó las 7 horas diarias efectivas)
+      // Es hora extra (superó las 8 horas diarias efectivas)
       if (esDomingoMinuto) {
         if (esDiurno) {
           minExtraDominicalDiurna++;
@@ -384,7 +384,7 @@ export function calculateOvertimeColombia(input: InputTurnoStaff): ResultadoCalc
     minutosEfectivosAcumulados++;
   }
 
-  // Horas faltantes si en día hábil no completó las 7 horas ordinarias
+  // Horas faltantes si en día hábil no completó las 8 horas ordinarias
   let minFaltantes = 0;
   if (!esDomingoInicial && !esFestivoInicial && totalMinutosEfectivos < jornadaMaxMinutos) {
     minFaltantes = jornadaMaxMinutos - totalMinutosEfectivos;

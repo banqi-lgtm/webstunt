@@ -1461,7 +1461,7 @@ export function PersonalLogeoStaff({ userUid, userName, userDocument }: Personal
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                 {/* 1. HO - Ordinaria Diurna */}
-                <div className="bg-[#0E0E14] p-2.5 rounded-xl border border-zinc-800 flex flex-col justify-between" title="HO - Hora Ordinaria Diurna (Base 7h)">
+                <div className="bg-[#0E0E14] p-2.5 rounded-xl border border-zinc-800 flex flex-col justify-between" title="HO - Hora Ordinaria Diurna (Base 8h)">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-[10px] font-black font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-700">
                       HO
@@ -1472,7 +1472,7 @@ export function PersonalLogeoStaff({ userUid, userName, userDocument }: Personal
                   </div>
                   <div className="flex items-baseline justify-between mt-2">
                     <span className="text-base font-black text-white font-mono">{detalleTurno.horasOrdinariasDiurnas}h</span>
-                    <span className="text-[10px] text-zinc-500 font-mono">Base 7h</span>
+                    <span className="text-[10px] text-zinc-500 font-mono">Base 8h</span>
                   </div>
                 </div>
 
@@ -1593,11 +1593,11 @@ export function PersonalLogeoStaff({ userUid, userName, userDocument }: Personal
                 </div>
               </div>
 
-                {/* Banner de Horas Faltantes si no cumplió la jornada de 7h */}
+                {/* Banner de Horas Faltantes si no cumplió la jornada de 8h */}
               {typeof detalleTurno.horasFaltantes === 'number' && detalleTurno.horasFaltantes > 0 && (
                 <div className="p-2.5 rounded-lg bg-amber-950/50 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span><strong>Horas Faltantes de Jornada:</strong> Faltaron <strong>{detalleTurno.horasFaltantes}h</strong> para completar la jornada legal de 7 horas diarias.</span>
+                  <span><strong>Horas Faltantes de Jornada:</strong> Faltaron <strong>{detalleTurno.horasFaltantes}h</strong> para completar la jornada legal de 8 horas diarias.</span>
                 </div>
               )}
 

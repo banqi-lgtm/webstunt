@@ -488,7 +488,7 @@ export default function ControlStaffPage() {
       'Hora Salida': t.horaSalida,
       'Descanso (Min)': t.minutosDescanso,
       'Horas Efectivas': t.horasTotalesEfectivas,
-      'Ord. Diurnas (7h)': t.horasOrdinariasDiurnas,
+      'Ord. Diurnas (8h)': t.horasOrdinariasDiurnas,
       'Recargo Nocturno (h)': t.horasRecargoNocturno,
       'Extra Diurna HED (h)': t.horasExtraDiurna,
       'Extra Nocturna HEN (h)': t.horasExtraNocturna,
@@ -510,7 +510,7 @@ export default function ControlStaffPage() {
     const ws = XLSX.utils.json_to_sheet(dataToExport);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Control de Staff');
-    XLSX.writeFile(wb, `Control_Staff_7H_${new Date().toISOString().substring(0, 10)}.xlsx`);
+    XLSX.writeFile(wb, `Control_Staff_8H_${new Date().toISOString().substring(0, 10)}.xlsx`);
   };
 
   // Exportar Reporte Consolidado por Colaborador
@@ -525,7 +525,7 @@ export default function ControlStaffPage() {
       'Identificación': r.identificacion,
       'Días Laborados': r.diasLaborados,
       'Total Horas Trabajadas': r.totalHoras,
-      'Horas Ordinarias (7h)': r.totalOrdinarias,
+      'Horas Ordinarias (8h)': r.totalOrdinarias,
       'Extras Diurnas (HED)': r.totalHED,
       'Extras Nocturnas (HEN)': r.totalHEN,
       'Horas Dominicales': r.totalDominicales,
@@ -756,11 +756,11 @@ export default function ControlStaffPage() {
                 <h1 className="text-lg md:text-2xl font-black text-white tracking-wide flex items-center gap-2 flex-wrap">
                   CONTROL DE STAFF
                   <span className="text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-500/40">
-                    7H / DÍA
+                    8H / DÍA
                   </span>
                 </h1>
                 <p className="hidden md:block text-xs text-zinc-400">
-                  Cálculo automático de horas ordinarias (base 7h), horas extras diurnas, nocturnas, dominicales y festivos colombianos.
+                  Cálculo automático de horas ordinarias (base 8h), horas extras diurnas, nocturnas, dominicales y festivos colombianos.
                 </p>
               </div>
             </div>
@@ -831,7 +831,7 @@ export default function ControlStaffPage() {
                 <span className="text-[10px] text-zinc-500 block mt-0.5">{kpisTurnos.totalTurnos} turnos registrados</span>
               </div>
               <div className="bg-[#0E0E14] border border-[#1C1C28] rounded-xl p-4">
-                <span className="text-zinc-400 text-[11px] font-bold uppercase block">HO • Ordinarias (7h)</span>
+                <span className="text-zinc-400 text-[11px] font-bold uppercase block">HO • Ordinarias (8h)</span>
                 <span className="text-2xl font-black text-zinc-200 font-mono">{kpisTurnos.totalOrdinarias}h</span>
                 <span className="text-[10px] text-zinc-500 block mt-0.5">Jornada legal diurna</span>
               </div>
@@ -1038,7 +1038,7 @@ export default function ControlStaffPage() {
                           <th className="py-3 px-3">Fecha</th>
                           <th className="py-3 px-3">Horario</th>
                           <th className="py-3 px-2 text-center">Efectivas</th>
-                          <th className="py-3 px-2 text-center">HO (7h)</th>
+                          <th className="py-3 px-2 text-center">HO (8h)</th>
                           <th className="py-3 px-2 text-center">HED (+25%)</th>
                           <th className="py-3 px-2 text-center">HEN (+75%)</th>
                           <th className="py-3 px-2 text-center">DOM / HEF</th>
@@ -1183,7 +1183,7 @@ export default function ControlStaffPage() {
                     Generador de Reportes de Nómina & Horas
                   </h3>
                   <p className="text-xs text-zinc-400">
-                    Consolidación automática por trabajador basada en la jornada ordinaria de 7 horas diarias.
+                    Consolidación automática por trabajador basada en la jornada ordinaria de 8 horas diarias.
                   </p>
                 </div>
               </div>
@@ -1236,7 +1236,7 @@ export default function ControlStaffPage() {
               </div>
 
               <div className="bg-[#0E0E14] border border-[#1C1C28] rounded-xl p-3.5">
-                <span className="text-zinc-400 text-[10px] font-bold uppercase block">Ordinarias (7h)</span>
+                <span className="text-zinc-400 text-[10px] font-bold uppercase block">Ordinarias (8h)</span>
                 <span className="text-xl font-black text-zinc-200 font-mono">
                   {reporteConsolidadoPorStaff.reduce((acc, r) => acc + r.totalOrdinarias, 0).toFixed(1)}h
                 </span>
@@ -1307,7 +1307,7 @@ export default function ControlStaffPage() {
                         <th className="py-3 px-4">Colaborador</th>
                         <th className="py-3 px-2 text-center">Días Trab.</th>
                         <th className="py-3 px-2 text-center">Total Horas</th>
-                        <th className="py-3 px-2 text-center">HO (7h)</th>
+                        <th className="py-3 px-2 text-center">HO (8h)</th>
                         <th className="py-3 px-2 text-center">HED (+25%)</th>
                         <th className="py-3 px-2 text-center">HEN (+75%)</th>
                         <th className="py-3 px-2 text-center">DOM</th>
@@ -1386,7 +1386,7 @@ export default function ControlStaffPage() {
                     {editingTurno ? 'Editar Turno de Staff' : 'Registrar Nuevo Turno'}
                   </h3>
                   <p className="text-xs text-zinc-400">
-                    Jornada ordinaria legal: 7 horas diarias. Horas extras calculadas automáticamente.
+                    Jornada ordinaria legal: 8 horas diarias. Horas extras calculadas automáticamente.
                   </p>
                 </div>
               </div>
@@ -1593,7 +1593,7 @@ export default function ControlStaffPage() {
 
               {(liveCalculation.horasTotalesEfectivas > 0) && (<div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3 space-y-1.5">
                   <div className="text-[11px] font-black uppercase tracking-wider text-emerald-300">Valor del día</div>
-                  <div className="flex justify-between text-xs"><span className="text-zinc-400">Horas ordinarias (7h)</span><span className="font-mono text-white">{formatCOP(calcularValorDia(liveCalculation).valorOrdinario)}</span></div>
+                  <div className="flex justify-between text-xs"><span className="text-zinc-400">Horas ordinarias (8h)</span><span className="font-mono text-white">{formatCOP(calcularValorDia(liveCalculation).valorOrdinario)}</span></div>
                   <div className="flex justify-between text-xs"><span className="text-zinc-400">Horas extra / recargos</span><span className="font-mono text-amber-300">{formatCOP(calcularValorDia(liveCalculation).valorExtras)}</span></div>
                   <div className="flex justify-between items-baseline border-t border-emerald-500/20 pt-1.5"><span className="text-xs font-bold text-emerald-300">TOTAL DÍA</span><span className="font-mono text-lg font-black text-emerald-300">{formatCOP(calcularValorDia(liveCalculation).valorTotal)}</span></div>
                 </div>)}
@@ -1755,7 +1755,7 @@ export default function ControlStaffPage() {
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                   {/* 1. HO - Ordinaria Diurna */}
-                  <div className="bg-[#0E0E14] p-2.5 rounded-xl border border-zinc-800 flex flex-col justify-between" title="HO - Hora Ordinaria Diurna (Base 7h)">
+                  <div className="bg-[#0E0E14] p-2.5 rounded-xl border border-zinc-800 flex flex-col justify-between" title="HO - Hora Ordinaria Diurna (Base 8h)">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-[10px] font-black font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-700">
                         HO
@@ -1766,7 +1766,7 @@ export default function ControlStaffPage() {
                     </div>
                     <div className="flex items-baseline justify-between mt-2">
                       <span className="text-base font-black text-white font-mono">{detalleTurno.horasOrdinariasDiurnas}h</span>
-                      <span className="text-[10px] text-zinc-500 font-mono">Base 7h</span>
+                      <span className="text-[10px] text-zinc-500 font-mono">Base 8h</span>
                     </div>
                   </div>
 
@@ -1889,7 +1889,7 @@ export default function ControlStaffPage() {
 
                 <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3 space-y-1.5">
                   <div className="text-[11px] font-black uppercase tracking-wider text-emerald-300">Valor del día</div>
-                  <div className="flex justify-between text-xs"><span className="text-zinc-400">Horas ordinarias (7h)</span><span className="font-mono text-white">{formatCOP(calcularValorDia(detalleTurno).valorOrdinario)}</span></div>
+                  <div className="flex justify-between text-xs"><span className="text-zinc-400">Horas ordinarias (8h)</span><span className="font-mono text-white">{formatCOP(calcularValorDia(detalleTurno).valorOrdinario)}</span></div>
                   <div className="flex justify-between text-xs"><span className="text-zinc-400">Horas extra / recargos</span><span className="font-mono text-amber-300">{formatCOP(calcularValorDia(detalleTurno).valorExtras)}</span></div>
                   <div className="flex justify-between items-baseline border-t border-emerald-500/20 pt-1.5"><span className="text-xs font-bold text-emerald-300">TOTAL DÍA</span><span className="font-mono text-lg font-black text-emerald-300">{formatCOP(calcularValorDia(detalleTurno).valorTotal)}</span></div>
                 </div>
@@ -1897,7 +1897,7 @@ export default function ControlStaffPage() {
                 {typeof detalleTurno.horasFaltantes === 'number' && detalleTurno.horasFaltantes > 0 && (
                   <div className="p-2.5 rounded-lg bg-amber-950/50 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span><strong>Horas Faltantes:</strong> Faltaron <strong>{detalleTurno.horasFaltantes}h</strong> para completar la jornada legal de 7 horas diarias.</span>
+                    <span><strong>Horas Faltantes:</strong> Faltaron <strong>{detalleTurno.horasFaltantes}h</strong> para completar la jornada legal de 8 horas diarias.</span>
                   </div>
                 )}
 
