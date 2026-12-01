@@ -26,12 +26,12 @@ export interface ResultadoCalculoHoras {
   horasFaltantes: number; // Horas que faltaron para cumplir la jornada ordinaria de 7h
   
   // Ordinarias en días hábiles (Lunes a Sábado no festivos)
-  horasOrdinariasDiurnas: number; // 06:00 a 21:00 dentro de las 7h (1.0x)
-  horasRecargoNocturno: number; // 21:00 a 06:00 dentro de las 7h (+0.35x)
+  horasOrdinariasDiurnas: number; // 06:00 a 19:00 dentro de las 7h (1.0x)
+  horasRecargoNocturno: number; // 19:00 a 06:00 dentro de las 7h (+0.35x)
   
   // Extras en días hábiles
-  horasExtraDiurna: number; // HED (+0.25x / 1.25x) - Superan 7h de día (06:00 a 21:00)
-  horasExtraNocturna: number; // HEN (+0.75x / 1.75x) - Superan 7h de noche (21:00 a 06:00)
+  horasExtraDiurna: number; // HED (+0.25x / 1.25x) - Superan 7h de día (06:00 a 19:00)
+  horasExtraNocturna: number; // HEN (+0.75x / 1.75x) - Superan 7h de noche (19:00 a 06:00)
   
   // Domingos
   horasDominicalOrdinaria: number; // Primeras 7h en domingo (+0.75x / 1.75x)
@@ -331,9 +331,9 @@ export function calculateOvertimeColombia(input: InputTurnoStaff): ResultadoCalc
     const esFestivoMinuto = Boolean(diaInfo.esDominicalOFestivo && !esDomingoMinuto);
 
     const hourOfDay = currentMoment.getHours();
-    // Diurno: 06:00 a 20:59 (6:00 AM a 9:00 PM)
-    // Nocturno: 21:00 a 05:59 (9:00 PM a 6:00 AM)
-    const esDiurno = hourOfDay >= 6 && hourOfDay < 21;
+    // Diurno: 06:00 a 18:59 (6:00 AM a 7:00 PM)
+    // Nocturno: 19:00 a 05:59 (7:00 PM a 6:00 AM)
+    const esDiurno = hourOfDay >= 6 && hourOfDay < 19;
 
     // ¿Es minuto ordinario o minuto extra?
     // Las primeras 7 horas (420 min) de trabajo efectivo son ORDINARIAS.

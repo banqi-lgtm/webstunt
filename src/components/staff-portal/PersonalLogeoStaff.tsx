@@ -210,6 +210,39 @@ export function PersonalLogeoStaff({ userUid, userName, userDocument }: Personal
           origen: t.origen || 'LOGEO_PERSONAL',
         });
       });
+      // Recalcular con las reglas vigentes (nocturno desde 7 PM)
+      for (let i = 0; i < list.length; i++) {
+        const tr = list[i];
+        if (!tr.fecha || !tr.horaEntrada || !tr.horaSalida) continue;
+        try {
+          const c = calculateOvertimeColombia({
+            fecha: tr.fecha,
+            fechaFin: tr.fechaFin || tr.fecha,
+            horaEntrada: tr.horaEntrada,
+            horaSalida: tr.horaSalida,
+            minutosDescanso: tr.minutosDescanso || 0,
+            horarioLaboral: horarioParametrizado
+          });
+          list[i] = {
+            ...tr,
+            horasTotalesEfectivas: c.horasTotalesEfectivas,
+            horasFaltantes: c.horasFaltantes,
+            horasOrdinariasDiurnas: c.horasOrdinariasDiurnas,
+            horasRecargoNocturno: c.horasRecargoNocturno,
+            horasExtraDiurna: c.horasExtraDiurna,
+            horasExtraNocturna: c.horasExtraNocturna,
+            horasDominicalOrdinaria: c.horasDominicalOrdinaria,
+            horasExtraDominicalDiurna: c.horasExtraDominicalDiurna,
+            horasExtraDominicalNocturna: c.horasExtraDominicalNocturna,
+            horasFestivoOrdinaria: c.horasFestivoOrdinaria,
+            horasExtraFestivoDiurna: c.horasExtraFestivoDiurna,
+            horasExtraFestivoNocturna: c.horasExtraFestivoNocturna,
+            totalHorasOrdinarias: c.totalHorasOrdinarias,
+            totalHorasExtras: c.totalHorasExtras,
+            totalHorasDominicalesYFestivas: c.totalHorasDominicalesYFestivas,
+          };
+        } catch { /* mantener valores guardados */ }
+      }
       list.sort((a, b) => b.fecha.localeCompare(a.fecha));
       setMyTurnos(list);
     } catch (err) {
