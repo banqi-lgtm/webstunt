@@ -437,11 +437,11 @@ export default function ControlStaffPage() {
 
       let savedRecord: TurnoStaffRecord;
       if (editingTurno) {
-        await updateDoc(doc(db, 'staffTurnos', editingTurno.id), payload);
+        await updateDoc(doc(db, 'staffTurnos', editingTurno.id), Object.fromEntries(Object.entries(payload).filter(([, v]) => v !== undefined)));
         savedRecord = { id: editingTurno.id, ...payload };
         toast({ title: 'Turno actualizado', description: `Se actualizaron las horas de ${payload.staffNombre}.` });
       } else {
-        const docRef = await addDoc(collection(db, 'staffTurnos'), payload);
+        const docRef = await addDoc(collection(db, 'staffTurnos'), Object.fromEntries(Object.entries(payload).filter(([, v]) => v !== undefined)));
         savedRecord = { id: docRef.id, ...payload };
         toast({ title: 'Turno registrado', description: `Se registraron ${calc.horasTotalesEfectivas}h para ${payload.staffNombre}.` });
       }
